@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Workout Plan</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Kanit', sans-serif;
+        }
+        /* Custom Animation for Progress Bar */
+        @keyframes shimmer {
+            0% { transform: translateX(-100%) skewX(-12deg); }
+            100% { transform: translateX(200%) skewX(-12deg); }
+        }
+        .animate-shimmer {
+            animation: shimmer 2.5s infinite linear;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-sky-50 via-blue-50 to-cyan-50 text-slate-700 min-h-screen pb-16 selection:bg-sky-200">
+
+    <div class="max-w-md mx-auto pt-10 px-6">
+        
+        <!-- Header Section -->
+        <header class="flex justify-between items-center mb-8">
+            <div>
+                <h1 class="text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-sky-500 to-blue-600 flex items-center gap-2">
+                    My Workout <i data-lucide="waves" class="w-6 h-6 text-sky-400"></i>
+                </h1>
+                <p class="text-slate-500 mt-1 font-medium text-sm flex items-center gap-1.5">
+                    <i data-lucide="calendar-days" class="w-4 h-4 text-blue-400"></i> แพลนออกกำลังกาย
+                </p>
+            </div>
+            <div class="w-12 h-12 bg-white rounded-[1.25rem] shadow-sm flex items-center justify-center border border-sky-100/50" id="header-icon-container">
+                <i data-lucide="activity" id="header-icon" class="w-6 h-6 text-slate-300 transition-all duration-500"></i>
+            </div>
+        </header>
+
+        <!-- Bubble Days Selector -->
+        <div id="day-selector" class="flex justify-between items-center bg-white/60 backdrop-blur-md p-2 rounded-[2rem] shadow-[0_8px_30px_rgb(0,0,0,0.04)] mb-8 border border-white">
+            <!-- Rendered by JS -->
+        </div>
+
+        <!-- Focus Card -->
+        <div class="bg-white rounded-[2.5rem] p-8 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.05)] border border-white relative overflow-hidden mb-8">
+            <div class="absolute -top-10 -right-10 w-32 h-32 bg-gradient-to-br from-sky-200 to-blue-200 rounded-full blur-3xl opacity-50"></div>
+            <div class="absolute -bottom-10 -left-10 w-32 h-32 bg-gradient-to-tr from-cyan-200 to-sky-200 rounded-full blur-3xl opacity-50"></div>
+            
+            <div class="relative z-10 text-center">
+                <div class="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-sky-50 text-sky-600 font-bold text-xs tracking-wider mb-4 border border-sky-100">
+                    TODAY'S FOCUS
+                </div>
+                <h2 id="focus-title" class="text-3xl font-extrabold text-slate-800 mb-2"></h2>
+                <p id="focus-subtitle" class="text-slate-500 text-sm font-medium"></p>
+                
+                <!-- Soft Progress Bar -->
+                <div class="mt-6">
+                    <div class="flex justify-between text-xs font-bold text-slate-400 mb-2 px-1">
+                        <span>ความคืบหน้า</span>
+                        <span id="progress-text" class="text-blue-500">0%</span>
+                    </div>
+                    <div class="h-3.5 w-full bg-slate-100 rounded-full overflow-hidden p-0.5 border border-slate-200/50">
+                        <div id="progress-bar" class="h-full rounded-full bg-gradient-to-r from-sky-400 to-blue-500 transition-all duration-700 ease-out relative overflow-hidden" style="width: 0%;">
+                            <div class="absolute inset-0 bg-white/20 w-full h-full transform animate-shimmer"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Exercises List (Bubble Cards) -->
+        <div class="space-y-4">
+            <h3 class="font-extrabold text-slate-700 ml-2 mb-2">ภารกิจวันนี้ 🌊</h3>
+            <div id="exercise-list" class="space-y-4">
+                <!-- Rendered by JS -->
+            </div>
+        </div>
+
+        <!-- Success Alert -->
+        <div id="success-alert" class="mt-8 p-6 rounded-[2rem] bg-gradient-to-r from-sky-400 to-blue-500 text-white text-center shadow-xl shadow-sky-200/50 transition-all duration-500 relative overflow-hidden hidden opacity-0 translate-y-4">
+            <div class="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full blur-2xl"></div>
+            <div class="relative z-10">
+                <i data-lucide="droplets" class="w-10 h-10 mx-auto mb-2 text-white/90"></i>
+                <h3 class="text-xl font-extrabold mb-1">เก่งมากเลย! 🐳</h3>
+                <p class="text-white/80 text-sm font-medium">คุณทำสำเร็จแล้ว พักผ่อนให้เต็มที่นะ</p>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Data
+        const workoutPlan = [
+            { id: 0, day: 'อาทิตย์', shortDay: 'อา', focus: 'Rest Day', subFocus: 'วันพักผ่อนคนเก่ง', exercises: [{ id: 'sun-1', name: 'พักผ่อน', reps: 'พักฟื้นร่างกายตามอัธยาศัย' }, { id: 'sun-2', name: 'ยืดเหยียดเบาๆ', reps: 'ทำใจให้สบาย' }] },
+            { id: 1, day: 'จันทร์', shortDay: 'จ', focus: 'Chest & Arms', subFocus: 'วันของอกและแขน', exercises: [{ id: 'mon-1', name: 'วิดพื้น', reps: '12 ครั้ง × 4 เซ็ต' }, { id: 'mon-2', name: 'วิดพื้นแคบ', reps: '10 ครั้ง × 3 เซ็ต' }, { id: 'mon-3', name: 'แพลงก์', reps: '40 วินาที × 3 เซ็ต' }, { id: 'mon-4', name: 'โหนบาร์', reps: '30 วินาที × 3 เซ็ต' }, { id: 'mon-5', name: 'ยืดกล้ามเนื้อ', reps: 'แตะเท้า + แอ่นตัว' }] },
+            { id: 2, day: 'อังคาร', shortDay: 'อ', focus: 'Back Focus', subFocus: 'แผ่นหลังแข็งแรง', exercises: [{ id: 'tue-1', name: 'ดึงข้อ', reps: '3–5 ครั้ง × 4 เซ็ต' }, { id: 'tue-2', name: 'โหนค้าง', reps: '30 วินาที × 3 เซ็ต' }, { id: 'tue-3', name: 'ลงช้า', reps: '4 ครั้ง × 3 เซ็ต' }, { id: 'tue-4', name: 'ยืดกล้ามเนื้อ', reps: 'ผ่อนคลายหลัง' }] },
+            { id: 3, day: 'พุธ', shortDay: 'พ', focus: 'Legs Day', subFocus: 'กระชับช่วงล่าง', exercises: [{ id: 'wed-1', name: 'สควอท', reps: '20 ครั้ง × 4 เซ็ต' }, { id: 'wed-2', name: 'ลันจ์', reps: '10 ครั้ง/ข้าง × 3 เซ็ต' }, { id: 'wed-3', name: 'สควอทค้าง', reps: '30 วินาที × 3 เซ็ต' }, { id: 'wed-4', name: 'โหนบาร์', reps: '30 วินาที × 3 เซ็ต' }, { id: 'wed-5', name: 'ยืดกล้ามเนื้อ', reps: 'ยืดกล้ามเนื้อขา' }] },
+            { id: 4, day: 'พฤหัสบดี', shortDay: 'พฤ', focus: 'Active Rest', subFocus: 'ขยับตัวเบาๆ', exercises: [{ id: 'thu-1', name: 'กระโดดเชือก', reps: '5–10 นาที' }, { id: 'thu-2', name: 'โหนบาร์', reps: '30 วินาที × 3 เซ็ต' }, { id: 'thu-3', name: 'ยืดกล้ามเนื้อ', reps: '5–10 นาที' }] },
+            { id: 5, day: 'ศุกร์', shortDay: 'ศ', focus: 'Chest & Arms', subFocus: 'อกและแขนอีกนิด', exercises: [{ id: 'fri-1', name: 'วิดพื้น', reps: '12 ครั้ง × 4 เซ็ต' }, { id: 'fri-2', name: 'ดันไหล่', reps: '10 ครั้ง × 3 เซ็ต' }, { id: 'fri-3', name: 'แพลงก์', reps: '40 วินาที × 3 เซ็ต' }, { id: 'fri-4', name: 'โหนบาร์', reps: 'จนหมดแรง' }, { id: 'fri-5', name: 'ยืดกล้ามเนื้อ', reps: 'ผ่อนคลาย' }] },
+            { id: 6, day: 'เสาร์', shortDay: 'ส', focus: 'Back & Core', subFocus: 'หลังและหน้าท้อง', exercises: [{ id: 'sat-1', name: 'ดึงข้อ', reps: '3–5 ครั้ง × 3 เซ็ต' }, { id: 'sat-2', name: 'ซิทอัพ', reps: '15 ครั้ง × 3 เซ็ต' }, { id: 'sat-3', name: 'แพลงก์', reps: '40 วินาที × 3 เซ็ต' }, { id: 'sat-4', name: 'โหนบาร์', reps: 'จนหมดแรง' }, { id: 'sat-5', name: 'ยืดกล้ามเนื้อ', reps: 'ผ่อนคลาย' }] }
+        ];
+
+        // State
+        let selectedDay = new Date().getDay();
+        let completedExercises = new Set();
+
+        // DOM Elements
+        const daySelectorEl = document.getElementById('day-selector');
+        const focusTitleEl = document.getElementById('focus-title');
+        const focusSubtitleEl = document.getElementById('focus-subtitle');
+        const progressBarEl = document.getElementById('progress-bar');
+        const progressTextEl = document.getElementById('progress-text');
+        const exerciseListEl = document.getElementById('exercise-list');
+        const successAlertEl = document.getElementById('success-alert');
+        const headerIconEl = document.getElementById('header-icon');
+
+        // Actions
+        function selectDay(dayId) {
+            selectedDay = dayId;
+            render();
+        }
+
+        function toggleExercise(exerciseId) {
+            if (completedExercises.has(exerciseId)) {
+                completedExercises.delete(exerciseId);
+            } else {
+                completedExercises.add(exerciseId);
+            }
+            render();
+        }
+
+        // Render Function
+        function render() {
+            const currentDayData = workoutPlan.find(d => d.id === selectedDay);
+            const totalToday = currentDayData.exercises.length;
+            const completedToday = currentDayData.exercises.filter(ex => completedExercises.has(ex.id)).length;
+            const progressPercentage = totalToday === 0 ? 0 : Math.round((completedToday / totalToday) * 100);
+            const isAllCompleted = completedToday === totalToday && totalToday > 0;
+
+            // 1. Render Day Selector
+            daySelectorEl.innerHTML = workoutPlan.map(day => {
+                const isActive = selectedDay === day.id;
+                const baseClasses = "flex flex-col items-center justify-center w-12 h-14 rounded-full transition-all duration-300";
+                const activeClasses = isActive ? "bg-gradient-to-tr from-sky-400 to-blue-500 text-white shadow-lg shadow-sky-200 translate-y-[-4px]" : "text-slate-400 hover:bg-white/80";
+                const textClasses = `text-[13px] font-bold ${isActive ? 'text-white' : ''}`;
+                
+                return `
+                    <button onclick="selectDay(${day.id})" class="${baseClasses} ${activeClasses}">
+                        <span class="${textClasses}">${day.shortDay}</span>
+                    </button>
+                `;
+            }).join('');
+
+            // 2. Render Focus Card
+            focusTitleEl.textContent = currentDayData.focus;
+            focusSubtitleEl.textContent = currentDayData.subFocus;
+            progressTextEl.textContent = `${progressPercentage}%`;
+            progressBarEl.style.width = `${progressPercentage}%`;
+
+            // 3. Render Header Icon Activity
+            if (isAllCompleted) {
+                headerIconEl.className = "w-6 h-6 transition-all duration-500 text-sky-500 scale-110";
+            } else {
+                headerIconEl.className = "w-6 h-6 transition-all duration-500 text-slate-300 scale-100";
+            }
+
+            // 4. Render Exercises List
+            exerciseListEl.innerHTML = currentDayData.exercises.map(exercise => {
+                const isCompleted = completedExercises.has(exercise.id);
+                
+                const cardClasses = isCompleted 
+                    ? "bg-white/80 border-transparent shadow-sm opacity-60" 
+                    : "bg-white border-transparent shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)] hover:-translate-y-1";
+                
+                const checkContainerClasses = isCompleted
+                    ? "bg-gradient-to-tr from-sky-400 to-blue-500 border-transparent text-white scale-110 shadow-md shadow-sky-200"
+                    : "border-slate-200 bg-slate-50 group-hover:border-sky-300";
+                
+                const titleClasses = isCompleted ? "text-slate-400 line-through decoration-slate-300" : "text-slate-700";
+                const descClasses = isCompleted ? "text-slate-400" : "text-slate-500";
+                
+                const checkIcon = isCompleted ? `<i data-lucide="check" class="w-4 h-4" stroke-width="3"></i>` : '';
+
+                return `
+                    <div onclick="toggleExercise('${exercise.id}')" class="group flex items-center p-5 rounded-[2rem] cursor-pointer transition-all duration-300 border-2 ${cardClasses}">
+                        <div class="w-7 h-7 rounded-full flex-shrink-0 flex items-center justify-center mr-5 transition-all duration-300 border-2 ${checkContainerClasses}">
+                            ${checkIcon}
+                        </div>
+                        <div class="flex-grow">
+                            <h4 class="text-[1.05rem] font-bold transition-all duration-300 ${titleClasses}">
+                                ${exercise.name}
+                            </h4>
+                            <p class="text-sm mt-0.5 font-medium transition-colors ${descClasses}">
+                                ${exercise.reps}
+                            </p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // 5. Render Success Alert
+            if (isAllCompleted) {
+                successAlertEl.classList.remove('hidden');
+                // Timeout allows the display block to apply before animating opacity
+                setTimeout(() => {
+                    successAlertEl.classList.remove('opacity-0', 'translate-y-4');
+                    successAlertEl.classList.add('opacity-100', 'translate-y-0');
+                }, 10);
+            } else {
+                successAlertEl.classList.add('opacity-0', 'translate-y-4');
+                successAlertEl.classList.remove('opacity-100', 'translate-y-0');
+                setTimeout(() => {
+                    if (progressPercentage !== 100) {
+                        successAlertEl.classList.add('hidden');
+                    }
+                }, 500); // Wait for transition
+            }
+
+            // Re-initialize Lucide Icons after DOM update
+            lucide.createIcons();
+        }
+
+        // Initial Render
+        render();
+
+    </script>
+</body>
+</html>
